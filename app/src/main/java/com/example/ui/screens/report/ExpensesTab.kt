@@ -20,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -38,6 +39,7 @@ import com.example.data.entity.PartnerEntity
 import com.example.data.entity.TractorEntity
 import com.example.pdf.PdfGeneratorHelper
 import com.example.ui.components.GlassCard
+import com.example.ui.components.formatInr
 import com.example.ui.theme.*
 import com.example.ui.util.Localization
 import java.text.SimpleDateFormat
@@ -271,7 +273,7 @@ fun ExpensesTab(
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, size = 16.dp, tint = Color.White)
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = if (isTamil) "+ செலவு" else "+ Add Expense",
@@ -444,13 +446,13 @@ fun ExpensesTab(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Icon(Icons.Default.Person, contentDescription = null, size = 18.dp, tint = Color.Gray)
+                                    Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color.Gray)
                                     Column {
                                         Text("Operator", fontSize = 10.sp, color = Color.Gray)
                                         Text(selectedOperatorFilter, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, size = 18.dp)
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                         }
 
@@ -486,13 +488,13 @@ fun ExpensesTab(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Icon(Icons.Default.Agriculture, contentDescription = null, size = 18.dp, tint = Color.Gray)
+                                    Icon(Icons.Default.Agriculture, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color.Gray)
                                     Column {
                                         Text("Tractor (Chassis No.)", fontSize = 9.sp, color = Color.Gray)
                                         Text(selectedTractorFilter, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, size = 18.dp)
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                         }
 
@@ -528,13 +530,13 @@ fun ExpensesTab(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Icon(Icons.Default.LocalGasStation, contentDescription = null, size = 18.dp, tint = Color.Gray)
+                                    Icon(Icons.Default.LocalGasStation, contentDescription = null, modifier = Modifier.size(18.dp), tint = Color.Gray)
                                     Column {
                                         Text("Expense Type", fontSize = 10.sp, color = Color.Gray)
                                         Text(selectedTypeFilter, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, size = 18.dp)
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(18.dp))
                             }
                         }
 

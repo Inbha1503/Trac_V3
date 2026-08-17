@@ -20,6 +20,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -35,6 +36,7 @@ import com.example.data.entity.ExpenseEntity
 import com.example.data.entity.JobEntryEntity
 import com.example.data.entity.TractorEntity
 import com.example.ui.components.GlassCard
+import com.example.ui.components.cleanPhoneNumber
 import com.example.ui.components.formatInr
 import com.example.ui.components.isValid10DigitPhoneNumber
 import com.example.ui.theme.*
@@ -339,7 +341,7 @@ fun NewEntryScreen(
                                 workType = selectedWorkType,
                                 startTimeMillis = System.currentTimeMillis() - computedDurationMinutes * 60000L,
                                 endTimeMillis = System.currentTimeMillis(),
-                                durationMinutes = computedDurationMinutes,
+                                durationMinutes = computedDurationMinutes.toLong(),
                                 hourlyRate = hourlyRate,
                                 totalAmount = finalTotalAmount,
                                 amountReceived = amountReceived,

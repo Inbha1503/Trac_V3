@@ -17,13 +17,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,19 +37,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDone
-import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Badge
@@ -99,6 +90,8 @@ import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
+import androidx.core.net.toUri
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -109,6 +102,9 @@ import androidx.compose.ui.graphics.SolidColor
 import com.example.ui.theme.AlertDueRedGlass
 import com.example.ui.theme.AlertDueRed
 import com.example.ui.theme.AlertDueRedBg
+import com.example.ui.theme.SoftCreamBackground
+import com.example.ui.theme.WhiteCardSurface
+import com.example.ui.theme.SoftCardBorder
 import com.example.ui.theme.CreamBackground
 import com.example.ui.theme.DeepSageGreen
 import com.example.ui.theme.ForestGreenHeader
@@ -157,7 +153,7 @@ fun GlassCard(
     contentPadding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
     testTag: String? = null,
-    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit,
 ) {
     val clickModifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
     val tagModifier = if (testTag != null) Modifier.testTag(testTag) else Modifier
@@ -193,57 +189,56 @@ fun isDateInPreset(
     customStartMillis: Long = 0L,
     customEndMillis: Long = Long.MAX_VALUE
 ): Boolean {
-    if (preset == DatePreset.ALL_TIME) return true
     val cal = java.util.Calendar.getInstance()
     return when (preset) {
+        DatePreset.ALL_TIME -> true
         DatePreset.TODAY -> {
-            cal.set(java.util.Calendar.HOUR_OF_DAY, 0)
-            cal.set(java.util.Calendar.MINUTE, 0)
-            cal.set(java.util.Calendar.SECOND, 0)
-            cal.set(java.util.Calendar.MILLISECOND, 0)
+            cal[java.util.Calendar.HOUR_OF_DAY] = 0
+            cal[java.util.Calendar.MINUTE] = 0
+            cal[java.util.Calendar.SECOND] = 0
+            cal[java.util.Calendar.MILLISECOND] = 0
             val startToday = cal.timeInMillis
             timestamp >= startToday
         }
         DatePreset.YESTERDAY -> {
-            cal.set(java.util.Calendar.HOUR_OF_DAY, 0)
-            cal.set(java.util.Calendar.MINUTE, 0)
-            cal.set(java.util.Calendar.SECOND, 0)
-            cal.set(java.util.Calendar.MILLISECOND, 0)
+            cal[java.util.Calendar.HOUR_OF_DAY] = 0
+            cal[java.util.Calendar.MINUTE] = 0
+            cal[java.util.Calendar.SECOND] = 0
+            cal[java.util.Calendar.MILLISECOND] = 0
             val startToday = cal.timeInMillis
             val startYesterday = startToday - 86400000L
-            timestamp in startYesterday until startToday
+            timestamp in (startYesterday until startToday)
         }
         DatePreset.THIS_WEEK -> {
-            cal.set(java.util.Calendar.DAY_OF_WEEK, cal.firstDayOfWeek)
-            cal.set(java.util.Calendar.HOUR_OF_DAY, 0)
-            cal.set(java.util.Calendar.MINUTE, 0)
-            cal.set(java.util.Calendar.SECOND, 0)
-            cal.set(java.util.Calendar.MILLISECOND, 0)
+            cal[java.util.Calendar.DAY_OF_WEEK] = cal.firstDayOfWeek
+            cal[java.util.Calendar.HOUR_OF_DAY] = 0
+            cal[java.util.Calendar.MINUTE] = 0
+            cal[java.util.Calendar.SECOND] = 0
+            cal[java.util.Calendar.MILLISECOND] = 0
             timestamp >= cal.timeInMillis
         }
         DatePreset.THIS_MONTH -> {
-            cal.set(java.util.Calendar.DAY_OF_MONTH, 1)
-            cal.set(java.util.Calendar.HOUR_OF_DAY, 0)
-            cal.set(java.util.Calendar.MINUTE, 0)
-            cal.set(java.util.Calendar.SECOND, 0)
-            cal.set(java.util.Calendar.MILLISECOND, 0)
+            cal[java.util.Calendar.DAY_OF_MONTH] = 1
+            cal[java.util.Calendar.HOUR_OF_DAY] = 0
+            cal[java.util.Calendar.MINUTE] = 0
+            cal[java.util.Calendar.SECOND] = 0
+            cal[java.util.Calendar.MILLISECOND] = 0
             timestamp >= cal.timeInMillis
         }
         DatePreset.CUSTOM -> {
             val endInclusive = if (customEndMillis < Long.MAX_VALUE) customEndMillis + 86399999L else Long.MAX_VALUE
             timestamp in customStartMillis..endInclusive
         }
-        DatePreset.ALL_TIME -> true
     }
 }
 
 @Composable
 fun PartnerAvatarImage(
+    modifier: Modifier = Modifier,
     photoUri: String?,
     name: String,
     size: androidx.compose.ui.unit.Dp = 48.dp,
-    avatarColorHex: String = "#1E4D2B",
-    modifier: Modifier = Modifier
+    avatarColorHex: String = "#1E4D2B"
 ) {
     Box(
         modifier = modifier
@@ -251,8 +246,8 @@ fun PartnerAvatarImage(
             .clip(CircleShape)
             .background(
                 try {
-                    Color(android.graphics.Color.parseColor(avatarColorHex))
-                } catch (e: Exception) {
+                    Color(avatarColorHex.toColorInt())
+                } catch (_: Exception) {
                     DeepSageGreen
                 }
             ),
@@ -268,7 +263,7 @@ fun PartnerAvatarImage(
         } else {
             val initial = name.trim().take(1).uppercase(Locale.getDefault())
             Text(
-                text = if (initial.isNotBlank()) initial else "A",
+                text = initial.ifBlank { "A" },
                 color = Color.White,
                 fontSize = (size.value * 0.42f).sp,
                 fontWeight = FontWeight.Bold
@@ -433,7 +428,7 @@ fun openDialer(context: Context, phoneNumber: String) {
         return
     }
     try {
-        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean"))
+        val intent = Intent(Intent.ACTION_DIAL, clean.toUri())
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     } catch (e: Exception) {
@@ -465,20 +460,20 @@ fun openWhatsApp(
         return false
     }
 
-    try {
+    return try {
         val url = if (message.isNotBlank()) {
             "https://wa.me/$formattedNumber?text=${Uri.encode(message)}"
         } else {
             "https://wa.me/$formattedNumber"
         }
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(intent)
-        return true
+        true
     } catch (e: Exception) {
         Toast.makeText(context, "Could not open WhatsApp: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
-        return false
+        false
     }
 }
 
@@ -493,7 +488,7 @@ fun AppTopHeader(
     onSyncClick: () -> Unit,
     onPartnerSelected: (PartnerEntity) -> Unit
 ) {
-    var showPartnerDropdown by remember { mutableStateOf(false) }
+    var showPartnerDropdown by remember { mutableStateOf(value = false) }
     val isTamil = settings.language == "TA"
 
     Surface(
@@ -707,7 +702,7 @@ fun PartnerWithdrawalPieChart(
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(SageOutline.copy(alpha = 0.6f))),
+        border = CardDefaults.outlinedCardBorder().copy(brush = SolidColor(SageOutline.copy(alpha = 0.6f))),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -848,14 +843,14 @@ fun CollapsibleFilterCard(
     onToggleExpand: () -> Unit,
     activeFiltersCount: Int,
     onClearFilters: () -> Unit,
-    onApplyFilters: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onApplyFilters: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = if (isExpanded) SageCardBg else Color.White),
-        border = CardDefaults.outlinedCardBorder().copy(brush = androidx.compose.ui.graphics.SolidColor(SageOutline.copy(alpha = 0.8f))),
+        border = CardDefaults.outlinedCardBorder().copy(brush = SolidColor(SageOutline.copy(alpha = 0.8f))),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -974,13 +969,13 @@ fun CollapsibleFilterCard(
 
 @Composable
 fun MetricCard(
+    modifier: Modifier = Modifier,
     title: String,
     amount: Double,
     subtitle: String? = null,
     icon: ImageVector,
     containerColor: Color = GlassPanelSage,
     contentColor: Color = DeepSageGreen,
-    modifier: Modifier = Modifier,
     isNegative: Boolean = false
 ) {
     Surface(

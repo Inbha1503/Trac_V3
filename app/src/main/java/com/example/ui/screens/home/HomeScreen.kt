@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -203,7 +204,7 @@ fun HomeScreen(
                                     fontWeight = FontWeight.Bold,
                                     color = Color.Black
                                 )
-                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, size = 16.dp, tint = Color.DarkGray)
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.DarkGray)
                             }
 
                             DropdownMenu(

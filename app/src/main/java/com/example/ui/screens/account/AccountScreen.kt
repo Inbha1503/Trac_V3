@@ -1,10 +1,8 @@
 package com.example.ui.screens.account
 
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -17,6 +15,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -39,6 +40,8 @@ import com.example.data.entity.PartnerEntity
 import com.example.data.entity.TractorEntity
 import com.example.ui.components.GlassCard
 import com.example.ui.components.PartnerAvatarImage
+import com.example.ui.components.openDialer
+import com.example.ui.components.openWhatsApp
 import com.example.ui.screens.entry.FIXED_WORK_TYPES
 import com.example.ui.theme.*
 import com.example.ui.util.Localization
@@ -107,7 +110,6 @@ fun AccountScreen(
                         settings = settings,
                         partners = partners,
                         tractors = tractors,
-                        isSyncing = isSyncing,
                         onNavigate = onSubPageSelected,
                         onTriggerSync = onTriggerSync,
                         onUpdateSettings = onUpdateSettings,
@@ -138,7 +140,7 @@ fun AccountScreen(
                             settings.copy(
                                 activePartnerName = partner.name,
                                 activePartnerPhone = partner.phone,
-                                profilePhotoUri = partner.photoUri ?: settings.profilePhotoUri
+                                profilePhotoUri = partner.photoUri.ifBlank { settings.profilePhotoUri }
                             )
                         )
                     },
@@ -162,7 +164,6 @@ fun AccountMainDashboard(
     settings: AppSettingsEntity,
     partners: List<PartnerEntity>,
     tractors: List<TractorEntity>,
-    isSyncing: Boolean,
     onNavigate: (AccountSubPage) -> Unit,
     onTriggerSync: () -> Unit,
     onUpdateSettings: (AppSettingsEntity) -> Unit,
@@ -293,7 +294,7 @@ fun AccountMainDashboard(
                         }
                     }
 
-                    Divider(color = Color(0xFFEEEEEE))
+                    HorizontalDivider(color = Color(0xFFEEEEEE))
 
                     // Language Selector
                     Row(
@@ -424,7 +425,7 @@ fun AccountMainDashboard(
                             onClick = { openWhatsApp(context, "8778285956", "Hello Support!") },
                             modifier = Modifier.size(34.dp).clip(CircleShape).background(Color(0xFFE2EFE0))
                         ) {
-                            Icon(Icons.Default.Chat, contentDescription = null, tint = Color(0xFF1E4D2B), modifier = Modifier.size(16.dp))
+                            Icon(Icons.AutoMirrored.Filled.Chat, contentDescription = null, tint = Color(0xFF1E4D2B), modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -444,7 +445,7 @@ fun AccountMainDashboard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Icon(Icons.Default.Logout, contentDescription = null, tint = Color.Red, modifier = Modifier.size(20.dp))
+                    Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null, tint = Color.Red, modifier = Modifier.size(20.dp))
                     Text("Logout from Account", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.Red)
                 }
             }
@@ -616,7 +617,7 @@ fun ManageTractorsPage(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(onClick = { isAddingTractor = false; tractorToEdit = null }) {
-                                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                                 }
                                 Text("Tractor Details", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             }
@@ -624,16 +625,15 @@ fun ManageTractorsPage(
                             Row(
                                 modifier = Modifier.clickable {
                                     if (label.isNotBlank() && chassisNo.isNotBlank()) {
-                                        onSave(
-                                            TractorEntity(
-                                                id = editing?.id ?: 0L,
-                                                label = label,
-                                                chassisNo = chassisNo,
-                                                modelYear = editing?.modelYear ?: "2024",
-                                                operatorName = operatorName,
-                                                isActive = true
-                                            )
+                                        val tractor = TractorEntity(
+                                            id = editing?.id ?: 0L,
+                                            label = label,
+                                            chassisNo = chassisNo,
+                                            modelYear = editing?.modelYear ?: "2024",
+                                            operatorName = operatorName,
+                                            isActive = true
                                         )
+                                        if (editing == null) onAddTractor(tractor) else onUpdateTractor(tractor)
                                         isAddingTractor = false
                                         tractorToEdit = null
                                     }
@@ -754,7 +754,7 @@ fun ManageTractorsPage(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = null, tint = Color.Black) }
+                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.Black) }
                         Text("Manage Fleet", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.Black)
                     }
 
@@ -764,7 +764,7 @@ fun ManageTractorsPage(
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, size = 16.dp, tint = Color.White)
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                         Spacer(modifier = Modifier.width(4.dp))
                         Text("Add Tractor", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
@@ -865,7 +865,7 @@ fun ManagePartnersPage(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = null, tint = Color.Black) }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.Black) }
                     Text("Manage Partners", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.Black)
                 }
 
@@ -956,7 +956,7 @@ fun ManagePartnersPage(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(onClick = { showAddDialog = false; partnerToEdit = null }) {
-                                    Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
                                 }
                                 Text("Partner Details", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                             }
@@ -964,15 +964,14 @@ fun ManagePartnersPage(
                             Row(
                                 modifier = Modifier.clickable {
                                     if (name.isNotBlank()) {
-                                        onSave(
-                                            PartnerEntity(
-                                                id = editing?.id ?: 0L,
-                                                name = name,
-                                                phone = phone,
-                                                role = role,
-                                                isCurrentActive = editing?.isCurrentActive ?: false
-                                            )
+                                        val partner = PartnerEntity(
+                                            id = editing?.id ?: 0L,
+                                            name = name,
+                                            phone = phone,
+                                            role = role,
+                                            isCurrentActive = editing?.isCurrentActive ?: false
                                         )
+                                        if (editing == null) onAddPartner(partner) else onUpdatePartner(partner)
                                         showAddDialog = false
                                         partnerToEdit = null
                                     }
@@ -1181,7 +1180,7 @@ fun BusinessSettingsPage(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = null, tint = Color.Black) }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.Black) }
                     Text("Business Preferences", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.Black)
                 }
 

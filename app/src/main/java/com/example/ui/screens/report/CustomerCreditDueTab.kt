@@ -35,6 +35,8 @@ import com.example.data.entity.JobEntryEntity
 import com.example.pdf.PdfGeneratorHelper
 import com.example.ui.components.formatDate
 import com.example.ui.components.formatInr
+import com.example.ui.components.openDialer
+import com.example.ui.components.openWhatsApp
 import com.example.ui.theme.*
 import com.example.ui.util.Localization
 import java.util.Date
@@ -310,7 +312,7 @@ fun CustomerCreditDueTab(
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                                     modifier = Modifier.height(34.dp)
                                 ) {
-                                    Icon(Icons.Default.Payments, contentDescription = null, size = 16.dp, tint = Color.White)
+                                    Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
                                         text = if (isTamil) "+ தொகை வரவு" else "+ Record Payment",

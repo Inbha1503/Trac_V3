@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -157,7 +158,7 @@ fun WithdrawalTab(
                         shape = RoundedCornerShape(8.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        Icon(Icons.Default.Add, contentDescription = null, size = 16.dp, tint = Color.White)
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = if (isTamil) "எடுப்பு" else "Drawings",
@@ -251,7 +252,7 @@ fun WithdrawalTab(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(selectedPartnerFilter, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Icon(Icons.Default.ArrowDropDown, contentDescription = null, size = 16.dp)
+                            Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.size(16.dp))
                         }
 
                         DropdownMenu(
@@ -393,7 +394,7 @@ fun WithdrawalTab(
                                     val amt = amountText.toDoubleOrNull() ?: 0.0
                                     if (amt > 0) {
                                         val p = partners.find { it.name == selectedPartner }
-                                        onConfirm(
+                                        onAddWithdrawal(
                                             WithdrawalEntity(
                                                 partnerId = p?.id ?: 0L,
                                                 partnerName = selectedPartner,
@@ -403,6 +404,7 @@ fun WithdrawalTab(
                                                 timestamp = System.currentTimeMillis()
                                             )
                                         )
+                                        showTakeAmountDialog = false
                                     }
                                 },
                                 verticalAlignment = Alignment.CenterVertically
